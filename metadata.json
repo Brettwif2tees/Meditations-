@@ -1,0 +1,6 @@
+{
+  "name": "Meditative Prayers",
+  "description": "An interactive Anglican prayer beads booklet crafted for following seven meditative prayers bead by bead and section by section.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

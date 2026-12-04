@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-tan-50: #fbf8f3;
+  --color-tan-100: #f5ede0;
+  --color-tan-200: #eaddc7;
+  --color-tan-300: #d8c2a0;
+  --color-tan-400: #bfa074;
+  --color-tan-500: #9d7b4e;
+  --color-tan-600: #7c5c36;
+  --color-tan-700: #5c3d21;
+  --color-tan-800: #3d2814;
+  --color-tan-900: #26180b;
+
+  --color-sky-50: #f0f8fe;
+  --color-sky-100: #dff0fc;
+  --color-sky-200: #bae0f8;
+  --color-sky-300: #7cc4f0;
+  --color-sky-400: #4ba3dc;
+  --color-sky-500: #2584c4;
+  --color-sky-600: #1b6ca8;
+  --color-sky-700: #165585;
+}
+
+@layer base {
+  html {
+    background-color: #f5ede0;
+    color: #3d2814;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f5ede0;
+    color: #3d2814;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
