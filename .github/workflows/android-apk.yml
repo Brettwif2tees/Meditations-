@@ -36,7 +36,14 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
+
+      - name: Ensure Capacitor Android plugin scaffold
+        run: |
+          if [ ! -f android/capacitor-cordova-android-plugins/build.gradle ]; then
+            mkdir -p android/capacitor-cordova-android-plugins
+            tar -xzf node_modules/@capacitor/cli/assets/capacitor-cordova-android-plugins.tar.gz -C android/capacitor-cordova-android-plugins
+          fi
 
       - name: Build web assets
         run: npm run build
@@ -49,7 +56,7 @@ jobs:
 
       - name: Build installable Android APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Prepare Meditations.apk
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Meditations.apk
@@ -63,9 +70,10 @@ jobs:
 
       - name: Publish APK to GitHub Releases
         if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
           name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'Meditations Android APK (Latest)' }}
-          generate_release_notes: true
+          generate_release_notes: ${{ startsWith(github.ref, 'refs/tags/v') }}
           files: Meditations.apk
