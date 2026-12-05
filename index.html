@@ -25,7 +25,10 @@
       (function () {
         try {
           var pref = localStorage.getItem('meditations_theme_preference_v1') || 'system';
-          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var bridge = window.AndroidThemeBridge;
+          var sysDark = bridge && typeof bridge.isSystemDark === 'function'
+            ? Boolean(bridge.isSystemDark())
+            : Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var isDark = pref === 'dark' || (pref === 'system' && sysDark);
           if (isDark) {
             document.documentElement.classList.add('dark');

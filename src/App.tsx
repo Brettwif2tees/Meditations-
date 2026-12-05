@@ -20,6 +20,29 @@ interface LastSession {
 
 type ThemePreference = 'light' | 'dark' | 'system';
 
+interface AndroidThemeBridge {
+  isSystemDark?: () => boolean;
+  setThemeState?: (preference: string, isDark: boolean) => void;
+}
+
+function getAndroidThemeBridge(): AndroidThemeBridge | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return (window as Window & { AndroidThemeBridge?: AndroidThemeBridge }).AndroidThemeBridge;
+}
+
+function detectSystemDark(): boolean {
+  if (typeof window === 'undefined') return false;
+  const bridge = getAndroidThemeBridge();
+  if (bridge && typeof bridge.isSystemDark === 'function') {
+    try {
+      return Boolean(bridge.isSystemDark());
+    } catch {
+      // Fall through to matchMedia
+    }
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
 const STORAGE_LAST_SESSION_KEY = 'meditative_prayers_last_session_v1';
 const STORAGE_THEME_PREFERENCE_KEY = 'meditations_theme_preference_v1';
 
@@ -36,10 +59,7 @@ export default function App() {
       return 'system';
     }
   });
-  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => detectSystemDark());
 
   const [lastSession, setLastSession] = useState<LastSession | null>(() => {
     try {
@@ -65,20 +85,47 @@ export default function App() {
   }, [lastSession]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    setSystemPrefersDark(mediaQuery.matches);
+    if (typeof window === 'undefined') return;
+    setSystemPrefersDark(detectSystemDark());
 
-    const handleChange = (event: MediaQueryListEvent) => {
-      setSystemPrefersDark(event.matches);
+    const handleAndroidChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ isDark?: boolean }>).detail;
+      if (typeof detail?.isDark === 'boolean') {
+        setSystemPrefersDark(detail.isDark);
+      } else {
+        setSystemPrefersDark(detectSystemDark());
+      }
+    };
+    window.addEventListener('androidSystemThemeChange', handleAndroidChange);
+
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mediaQuery) {
+      return () => {
+        window.removeEventListener('androidSystemThemeChange', handleAndroidChange);
+      };
+    }
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      const bridge = getAndroidThemeBridge();
+      if (!bridge) {
+        setSystemPrefersDark(event.matches);
+      } else {
+        setSystemPrefersDark(detectSystemDark());
+      }
     };
 
     if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
+      mediaQuery.addEventListener('change', handleMediaChange);
+      return () => {
+        window.removeEventListener('androidSystemThemeChange', handleAndroidChange);
+        mediaQuery.removeEventListener('change', handleMediaChange);
+      };
     }
-    mediaQuery.addListener(handleChange);
-    return () => mediaQuery.removeListener(handleChange);
+    mediaQuery.addListener(handleMediaChange);
+    return () => {
+      window.removeEventListener('androidSystemThemeChange', handleAndroidChange);
+      mediaQuery.removeListener(handleMediaChange);
+    };
   }, []);
 
   const isDark =
@@ -91,7 +138,15 @@ export default function App() {
     if (metaTheme) {
       metaTheme.setAttribute('content', isDark ? '#141210' : '#f5ede0');
     }
-  }, [isDark]);
+    const bridge = getAndroidThemeBridge();
+    if (bridge && typeof bridge.setThemeState === 'function') {
+      try {
+        bridge.setThemeState(themePreference, isDark);
+      } catch {
+        // Ignore bridge errors
+      }
+    }
+  }, [isDark, themePreference]);
 
   useEffect(() => {
     try {
@@ -196,52 +251,6 @@ export default function App() {
             <CrossAnchorIcon size={26} />
             <span>Meditations</span>
           </button>
-
-          <nav
-            aria-label="Primary booklet navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-tan-700"
-          >
-            <button
-              type="button"
-              onClick={openCover}
-              className={`hover:text-tan-900 hover:underline underline-offset-4 decoration-sky-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                route.view === 'cover' ? 'text-sky-700 underline' : ''
-              }`}
-            >
-              Contents
-            </button>
-            <button
-              type="button"
-              onClick={openGuide}
-              className={`hover:text-tan-900 hover:underline underline-offset-4 decoration-sky-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                route.view === 'guide' ? 'text-sky-700 underline' : ''
-              }`}
-            >
-              Bead Guide
-            </button>
-            <button
-              type="button"
-              onClick={() => openPrayer('our-father')}
-              className={`hover:text-tan-900 hover:underline underline-offset-4 decoration-sky-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                route.view === 'prayer' && route.prayerId === 'our-father'
-                  ? 'text-sky-700 underline'
-                  : ''
-              }`}
-            >
-              Our Father
-            </button>
-            <button
-              type="button"
-              onClick={() => openPrayer('credo')}
-              className={`hover:text-tan-900 hover:underline underline-offset-4 decoration-sky-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                route.view === 'prayer' && route.prayerId === 'credo'
-                  ? 'text-sky-700 underline'
-                  : ''
-              }`}
-            >
-              Credo
-            </button>
-          </nav>
 
           <div className="flex items-center gap-2 shrink-0">
             {route.view === 'cover' && (

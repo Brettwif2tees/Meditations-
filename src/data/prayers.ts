@@ -218,7 +218,7 @@ const credoWeekDays = [
   { text: 'And there is one Lord, Jesus Christ' },
   { text: 'Through whom are all things' },
   { text: 'And through whom we live.' },
-  { text: '*Pause and Breath*', isPause: true, instructionNote: 'Take a slow, unhurried breath before moving to the next Cruciform bead.' },
+  { text: '*Pause and Breath*', isPause: true },
 ];
 
 const credoShema =
@@ -492,7 +492,7 @@ const commandmentsPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross',
           shortLabel: 'Cross',
-          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
+          text: 'In the name of YHWH;\nthe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'cmd-invitatory',
@@ -729,7 +729,7 @@ const commandmentsPrayer = finalizePrayer({
           sectionTitle: 'Closing',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
+          text: 'In the name of YHWH;\nthe Father, the Son and the Holy Spirit.',
         },
       ],
     },
@@ -740,15 +740,11 @@ const commandmentsPrayer = finalizePrayer({
 const godFightingDays = [
   { text: 'I will vent my complaint' },
   { text: 'I will speak the bitterness of my soul.' },
+  { text: 'I am disgusted with my life' },
   { text: 'Why do you hide your face and consider me your enemy?' },
   { text: 'Is it good for you to reject the work of your hands?' },
   { text: 'Is it good for me to not see you?' },
-  { text: 'I am disgusted with my life' },
-  {
-    text: '*Silence*\nOR Personal',
-    isPause: true,
-    instructionNote: 'Rest in silence before God, or offer your own honest words.',
-  },
+  { text: '*Silence*\nOR Personal', isPause: true },
 ];
 
 const godFightingPrayer = finalizePrayer({
@@ -982,7 +978,7 @@ const ourFatherPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross (Entrance)',
           shortLabel: 'Entrance',
-          text: '*Pause and Breath*\nOR\nIn the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
+          text: '*Pause and Breath*\nOR\nIn the name of God;\nthe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'of-invitatory',
@@ -1030,7 +1026,7 @@ const ourFatherPrayer = finalizePrayer({
             {
               shortLabel: '1+2',
               text: `${ourFatherLines[0]}\n${ourFatherLines[1]}`,
-              instructionNote: '1 + 2 (+ Personal prayer)',
+              instructionNote: '(+Personal prayer)',
             },
           ],
           start + 1
@@ -1069,7 +1065,7 @@ const ourFatherPrayer = finalizePrayer({
             {
               shortLabel: '3+4',
               text: `${ourFatherLines[2]}\n${ourFatherLines[3]}`,
-              instructionNote: '3 + 4 (+ Personal prayer)',
+              instructionNote: '(+Personal prayer)',
             },
           ],
           start + 1
@@ -1160,9 +1156,13 @@ const ourFatherPrayer = finalizePrayer({
             { shortLabel: '7', text: ourFatherLines[6] },
             { shortLabel: '6', text: ourFatherLines[5] },
             { shortLabel: '7', text: ourFatherLines[6] },
-            { shortLabel: '6', text: ourFatherLines[5], instructionNote: 'Continue alternating Lines 6 & 7 along the remaining beads.' },
+            { shortLabel: '6', text: ourFatherLines[5] },
             { shortLabel: '7', text: ourFatherLines[6] },
-            { shortLabel: '6+7', text: `${ourFatherLines[5]}\n${ourFatherLines[6]}` },
+            {
+              shortLabel: '6+7',
+              text: `${ourFatherLines[5]}\n${ourFatherLines[6]}`,
+              instructionNote: '(+Personal prayer)',
+            },
           ],
           start
         ),
@@ -1194,9 +1194,13 @@ const ourFatherPrayer = finalizePrayer({
             { shortLabel: '9', text: ourFatherLines[8] },
             { shortLabel: '8', text: ourFatherLines[7] },
             { shortLabel: '9', text: ourFatherLines[8] },
-            { shortLabel: '8', text: ourFatherLines[7], instructionNote: 'Continue alternating Lines 8 & 9 along the remaining beads.' },
+            { shortLabel: '8', text: ourFatherLines[7] },
             { shortLabel: '9', text: ourFatherLines[8] },
-            { shortLabel: '8+9', text: `${ourFatherLines[7]}\n${ourFatherLines[8]}` },
+            {
+              shortLabel: '8+9',
+              text: `${ourFatherLines[7]}\n${ourFatherLines[8]}`,
+              instructionNote: '(+Personal prayer)',
+            },
           ],
           start + 1
         ),
@@ -1297,7 +1301,7 @@ const agnusDeiPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross',
           shortLabel: 'Cross',
-          text: 'The Lord’s Prayer\nOR\nIn the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
+          text: 'The Lord’s Prayer\nOR\nIn the name of God;\nthe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'ad-invitatory',
@@ -1429,7 +1433,7 @@ const agnusDeiPrayer = finalizePrayer({
           sectionTitle: 'Closing Peace',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'The Lord’s Prayer\nOR\nIn the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
+          text: 'The Lord’s Prayer\nOR\nIn the name of God;\nthe Father, the Son and the Holy Spirit.',
         },
       ],
     },
@@ -1438,7 +1442,7 @@ const agnusDeiPrayer = finalizePrayer({
 
 // 6. Israel's Salvation
 const israelsSalvationDays = [
-  { text: 'God you promised it, so it must be: "All Israel will be saved!"' },
+  { text: 'Lord you promised it, so it must be: "All Israel will be saved!"' },
   { text: 'I ache for it, do as you promised: Save Israel!' },
   { text: 'May we repent and make them jealous for you.' },
   { text: 'You promised, so it must be: "All Israel will be saved!"' },
@@ -1482,7 +1486,7 @@ const israelsSalvationPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross (Entrance)',
           shortLabel: 'Entrance',
-          text: 'In the name of Jesus the Messiah, our Saviour',
+          text: 'In the name of the Lord Jesus, the Messiah, our Saviour.',
         },
         {
           id: 'is-invitatory',
@@ -1614,7 +1618,7 @@ const israelsSalvationPrayer = finalizePrayer({
           sectionTitle: 'Closing',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'In the name of Jesus the Messiah, our Saviour.\nAmen.',
+          text: 'In the name of the Lord Jesus, the Messiah, our Saviour.\nAmen.',
         },
       ],
     },
@@ -1673,7 +1677,7 @@ const lordIsMyStrengthPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross (Entrance)',
           shortLabel: 'Entrance',
-          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
+          text: 'In the name of God;\nthe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'ls-invitatory',
@@ -1684,7 +1688,7 @@ const lordIsMyStrengthPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Invitatory Bead',
           shortLabel: 'Invitatory',
-          text: 'Glory be to the Father\nand to the Son and to the Holy Spirit:\nas it was in the beginning,\nis now and shall be forever. Amen.',
+          text: 'Glory be to the Father and to the Son and to the Holy Spirit;\nas it was in the beginning, is now and ever shall be.',
           alignText: 'left',
         },
       ],
@@ -1795,7 +1799,7 @@ const lordIsMyStrengthPrayer = finalizePrayer({
           sectionTitle: 'Closing',
           beadLabel: 'Invitatory Bead (Exit)',
           shortLabel: 'Invitatory Exit',
-          text: 'Glory be to the Father\nand to the Son and to the Holy Spirit:\nas it was in the beginning,\nis now and shall be forever. Amen.',
+          text: 'Glory be to the Father and to the Son and to the Holy Spirit;\nas it was in the beginning, is now and ever shall be.',
           alignText: 'left',
         },
         {
@@ -1807,7 +1811,7 @@ const lordIsMyStrengthPrayer = finalizePrayer({
           sectionTitle: 'Closing',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.\nAmen.',
+          text: 'In the name of God;\nthe Father, the Son and the Holy Spirit.\nAmen.',
         },
       ],
     },

@@ -3,7 +3,6 @@
   "appName": "Meditations",
   "webDir": "dist",
   "android": {
-    "backgroundColor": "#f5ede0",
     "adjustMarginsForEdgeToEdge": "force"
   }
 }
