@@ -30,7 +30,7 @@ export const BeadGuideView: React.FC<BeadGuideViewProps> = ({
 
         <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Labeled Vector Diagram of the Prayer Beads */}
-          <div className="lg:col-span-5 rounded-2xl border border-tan-200 bg-[#FFFDF4] p-4 flex flex-col items-center justify-center">
+          <div className="lg:col-span-5 rounded-2xl border border-tan-200 bg-[#FFFDF4] dark:bg-[#191714] p-4 flex flex-col items-center justify-center">
             <PrayerBeadsVector labeled className="w-full max-w-[260px] h-auto" />
           </div>
 

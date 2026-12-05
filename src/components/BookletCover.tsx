@@ -1,6 +1,11 @@
 import React from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
-import { PRAYERS, PrayerDefinition, buildPrayerStages } from '../data/prayers';
+import {
+  PRAYERS,
+  PrayerDefinition,
+  buildPrayerStages,
+  resolvePrayerTheme,
+} from '../data/prayers';
 import { PrayerBeadsVector } from './PrayerBeadsVector';
 
 interface LastSession {
@@ -13,6 +18,7 @@ interface BookletCoverProps {
   onResumeLastPrayer: () => void;
   onSelectPrayer: (prayerId: string) => void;
   onOpenGuide: () => void;
+  isDark?: boolean;
 }
 
 export const BookletCover: React.FC<BookletCoverProps> = ({
@@ -20,6 +26,7 @@ export const BookletCover: React.FC<BookletCoverProps> = ({
   onResumeLastPrayer,
   onSelectPrayer,
   onOpenGuide,
+  isDark = false,
 }) => {
   const resumePrayer: PrayerDefinition | undefined = lastSession
     ? PRAYERS.find((p) => p.id === lastSession.prayerId)
@@ -97,6 +104,7 @@ export const BookletCover: React.FC<BookletCoverProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {PRAYERS.map((prayer) => {
             const totalStages = buildPrayerStages(prayer).length;
+            const theme = resolvePrayerTheme(prayer.theme, isDark);
             const isLastOpened = lastSession?.prayerId === prayer.id;
             const currentIdx = isLastOpened
               ? Math.min(lastSession.stageIndex, totalStages - 1)
@@ -110,8 +118,8 @@ export const BookletCover: React.FC<BookletCoverProps> = ({
                 onClick={() => onSelectPrayer(prayer.id)}
                 className="group text-left rounded-2xl border-2 p-4 transition-all duration-150 hover:-translate-y-0.5 flex flex-col justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600"
                 style={{
-                  backgroundColor: prayer.theme.paper,
-                  borderColor: prayer.theme.border,
+                  backgroundColor: theme.paper,
+                  borderColor: theme.border,
                 }}
               >
                 <div>
@@ -119,17 +127,17 @@ export const BookletCover: React.FC<BookletCoverProps> = ({
                     <span
                       className="inline-flex items-center justify-center w-9 h-9 -rotate-6 rounded-full border-[1.5px] border-dashed font-serif text-sm font-bold tracking-wider tabular-nums select-none shrink-0"
                       style={{
-                        color: prayer.theme.primaryDarkText,
-                        borderColor: prayer.theme.primaryDarkText,
-                        backgroundColor: `${prayer.theme.primary}14`,
-                        boxShadow: `inset 0 0 0 2px ${prayer.theme.paper}, inset 0 0 0 3px ${prayer.theme.primaryDarkText}66`,
+                        color: theme.primaryDarkText,
+                        borderColor: theme.primaryDarkText,
+                        backgroundColor: `${theme.primary}18`,
+                        boxShadow: `inset 0 0 0 2px ${theme.paper}, inset 0 0 0 3px ${theme.primaryDarkText}66`,
                       }}
                     >
                       {prayer.order}
                     </span>
                     <span
                       className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0"
-                      style={{ color: prayer.theme.primaryDarkText }}
+                      style={{ color: theme.primaryDarkText }}
                     >
                       <span>{hasSavedStage ? 'Continue' : 'Open'}</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -138,7 +146,7 @@ export const BookletCover: React.FC<BookletCoverProps> = ({
 
                   <h3
                     className="mt-2.5 font-serif text-xl sm:text-2xl font-bold leading-snug group-hover:underline underline-offset-4"
-                    style={{ color: prayer.theme.primaryDarkText }}
+                    style={{ color: theme.primaryDarkText }}
                   >
                     {prayer.title}
                   </h3>

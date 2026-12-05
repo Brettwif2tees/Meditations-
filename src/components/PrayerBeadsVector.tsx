@@ -48,7 +48,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
         cx={CX}
         cy={CY}
         r={R}
-        stroke="#BFA074"
+        className="stroke-[#BFA074] dark:stroke-[#7A6855]"
         strokeWidth="2.5"
       />
 
@@ -58,7 +58,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
         y1={CY + R + 10}
         x2={CX}
         y2={252}
-        stroke="#BFA074"
+        className="stroke-[#BFA074] dark:stroke-[#7A6855]"
         strokeWidth="2.5"
       />
 
@@ -67,13 +67,13 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
         <g opacity={0.85}>
           <path
             d="M 150 156 A 48 48 0 0 0 176 122"
-            stroke="#1B6CA8"
+            className="stroke-[#1B6CA8] dark:stroke-[#6EC0F0]"
             strokeWidth="2"
             strokeLinecap="round"
           />
           <path
             d="M 171 126 L 177 120 L 179 128"
-            stroke="#1B6CA8"
+            className="stroke-[#1B6CA8] dark:stroke-[#6EC0F0]"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -82,7 +82,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
             x={CX}
             y={CY + 4}
             textAnchor="middle"
-            fill="#5C3D21"
+            className="fill-[#5C3D21] dark:fill-[#DFD3C3]"
             fontSize="11"
             fontFamily="Cormorant Garamond, Georgia, serif"
             fontStyle="italic"
@@ -103,7 +103,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
               cx={pt.x}
               cy={pt.y}
               r={5.5}
-              fill="#5C3D21"
+              className="fill-[#5C3D21] dark:fill-[#C7B8A3]"
             />
           );
         })
@@ -116,8 +116,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
             cx={c.x}
             cy={c.y}
             r={11.5}
-            fill="#7CC4F0"
-            stroke="#1B6CA8"
+            className="fill-[#7CC4F0] dark:fill-[#1D4B6E] stroke-[#1B6CA8] dark:stroke-[#6EC0F0]"
             strokeWidth="1.8"
           />
           {labeled && (
@@ -125,7 +124,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
               x={c.x}
               y={c.y + 3.5}
               textAnchor="middle"
-              fill="#165585"
+              className="fill-[#165585] dark:fill-[#DFF0FC]"
               fontSize="9"
               fontWeight="700"
               fontFamily="Plus Jakarta Sans, sans-serif"
@@ -141,14 +140,27 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
         cx={CX}
         cy={224}
         r={11}
-        fill="#7CC4F0"
-        stroke="#1B6CA8"
+        className="fill-[#7CC4F0] dark:fill-[#1D4B6E] stroke-[#1B6CA8] dark:stroke-[#6EC0F0]"
         strokeWidth="1.8"
       />
 
       {/* Cross */}
-      <rect x={CX - 4.5} y={248} width={9} height={38} rx={0.5} fill="#5C3D21" />
-      <rect x={CX - 14} y={258} width={28} height={8.5} rx={0.5} fill="#5C3D21" />
+      <rect
+        x={CX - 4.5}
+        y={248}
+        width={9}
+        height={38}
+        rx={0.5}
+        className="fill-[#5C3D21] dark:fill-[#C7B8A3]"
+      />
+      <rect
+        x={CX - 14}
+        y={258}
+        width={28}
+        height={8.5}
+        rx={0.5}
+        className="fill-[#5C3D21] dark:fill-[#C7B8A3]"
+      />
 
       {/* Labels for Explanation Page */}
       {labeled && (
@@ -156,7 +168,7 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
           fontFamily="Plus Jakarta Sans, sans-serif"
           fontSize="9.5"
           fontWeight="600"
-          fill="#5C3D21"
+          className="fill-[#5C3D21] dark:fill-[#DFD3C3]"
         >
           <text x={212} y={168} textAnchor="start">
             Week 1
@@ -170,7 +182,12 @@ export const PrayerBeadsVector: React.FC<PrayerBeadsVectorProps> = ({
           <text x={48} y={168} textAnchor="end">
             Week 4
           </text>
-          <text x={148} y={227} textAnchor="start" fill="#165585">
+          <text
+            x={148}
+            y={227}
+            textAnchor="start"
+            className="fill-[#165585] dark:fill-[#6EC0F0]"
+          >
             Invitatory
           </text>
           <text x={148} y={272} textAnchor="start">

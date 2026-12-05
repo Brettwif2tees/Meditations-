@@ -2,10 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Home,
   Maximize2,
   Minimize2,
@@ -17,6 +14,7 @@ import {
   PrayerDefinition,
   PrayerStage,
   buildPrayerStages,
+  resolvePrayerTheme,
 } from '../data/prayers';
 import { PrayerBeadsDiagram } from './PrayerBeadsDiagram';
 
@@ -30,6 +28,7 @@ interface PrayerSessionViewProps {
   onSelectPrayer: (prayerId: string) => void;
   prevPrayer?: PrayerDefinition;
   nextPrayer?: PrayerDefinition;
+  isDark?: boolean;
 }
 
 function renderFormattedText(text: string): React.ReactNode {
@@ -54,11 +53,17 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
   onSelectPrayer,
   prevPrayer,
   nextPrayer,
+  isDark = false,
 }) => {
   const [isExtraOpen, setIsExtraOpen] = useState(false);
   const [extraTab, setExtraTab] = useState<ExtraTabMode>('outline');
   const [isDiagramFullscreen, setIsDiagramFullscreen] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+
+  const theme = useMemo(
+    () => resolvePrayerTheme(prayer.theme, isDark),
+    [prayer.theme, isDark]
+  );
 
   const stages = useMemo<PrayerStage[]>(
     () => buildPrayerStages(prayer),
@@ -198,7 +203,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
     ...(prayer.referenceReading
       ? [{ id: 'reference' as ExtraTabMode, label: 'Reading' }]
       : []),
-    { id: 'chart', label: 'Chart' },
+    { id: 'chart', label: 'Full Chart' },
   ];
 
   return (
@@ -208,7 +213,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
         <div className="min-w-0">
           <h1
             className="font-serif text-lg sm:text-xl font-semibold leading-tight truncate"
-            style={{ color: prayer.theme.primaryDarkText }}
+            style={{ color: theme.primaryDarkText }}
           >
             {prayer.order}. {prayer.title}
           </h1>
@@ -219,8 +224,8 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
           onClick={() => setIsExtraOpen(true)}
           className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-tan-100 hover:bg-tan-200 border border-tan-300 text-tan-900 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <BookOpen className="w-3.5 h-3.5 text-sky-600" />
-          <span>Extra</span>
+          <span>More</span>
+          <ArrowRight className="w-3.5 h-3.5 text-sky-600" />
         </button>
       </div>
 
@@ -232,19 +237,22 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
             : 'relative flex-1 min-h-0 rounded-2xl border-2 overflow-hidden flex flex-col justify-between'
         }
         style={{
-          backgroundColor: prayer.theme.paper,
-          borderColor: prayer.theme.border,
+          backgroundColor: theme.paper,
+          borderColor: theme.border,
         }}
       >
         {/* Quiet corner stage badge, Reset button & Diagram Full Screen toggle */}
         <div className="relative z-20 flex items-center justify-between gap-2 px-3 pt-2 shrink-0">
           <span
             className="text-[11px] font-semibold tracking-wide uppercase truncate"
-            style={{ color: prayer.theme.primaryDarkText }}
+            style={{ color: theme.primaryDarkText }}
           >
             {isDiagramFullscreen
               ? `${prayer.title} · ${activeStage.title}`
-              : activeStage.title}
+              : activeStage.title}{' '}
+            <span className="tabular-nums opacity-75">
+              · {safeStageIndex + 1}/{stages.length}
+            </span>
           </span>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -266,38 +274,42 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                   ? 'Exit full screen'
                   : 'Full screen beads diagram'
               }
-              className="min-h-[30px] px-2.5 py-0.5 rounded-lg border border-tan-300 bg-tan-100 hover:bg-tan-200 text-[11px] font-medium text-tan-900 inline-flex items-center gap-1 transition-colors cursor-pointer"
+              title={
+                isDiagramFullscreen
+                  ? 'Exit full screen'
+                  : 'Full screen'
+              }
+              className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-tan-300 bg-transparent hover:bg-tan-100/60 transition-colors cursor-pointer"
             >
               {isDiagramFullscreen ? (
-                <>
-                  <Minimize2 className="w-3 h-3 text-sky-600" />
-                  <span>Exit</span>
-                </>
+                <Minimize2 className="w-3.5 h-3.5 text-sky-600" />
               ) : (
-                <>
-                  <Maximize2 className="w-3 h-3 text-sky-600" />
-                  <span>Full Screen</span>
-                </>
+                <Maximize2 className="w-3.5 h-3.5 text-sky-600" />
               )}
             </button>
           </div>
         </div>
 
         {/* Diagram with Unboxed Text Inside the Bead Ring */}
-        <div className="relative flex-1 min-h-0 flex items-center justify-center px-1.5 sm:px-4">
+        <div className="relative flex-1 min-h-0 flex items-center justify-center px-1.5 sm:px-4 pb-2">
           <PrayerBeadsDiagram
             prayer={prayer}
             activeStage={activeStage}
             completedSlots={completedSlots}
             onSelectSlot={handleSelectDiagramSlot}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            canPrev={!isFirstStage}
+            isLastStage={isLastStage}
             fullscreen={isDiagramFullscreen}
+            isDark={isDark}
           >
             {/* Single Bead Text (Cross, Invitatory, Cruciform) */}
             {activeStage.kind === 'single' && (
               <div className="space-y-1.5">
                 <p
                   className="text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: prayer.theme.primaryDarkText }}
+                  style={{ color: theme.primaryDarkText }}
                 >
                   {activeStage.title}
                 </p>
@@ -326,8 +338,8 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
             {activeStage.kind === 'week' && (
               <div className="text-left space-y-1">
                 <p
-                  className="text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider pb-0.5 border-b border-black/10"
-                  style={{ color: prayer.theme.primaryDarkText }}
+                  className="text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider pb-0.5 border-b border-black/10 dark:border-white/10"
+                  style={{ color: theme.primaryDarkText }}
                 >
                   {activeStage.title} · {activeStage.subtitle}
                 </p>
@@ -338,7 +350,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                       <li key={bead.id} className="flex items-baseline gap-1.5">
                         <span
                           className="text-[10.5px] sm:text-[11px] font-bold tabular-nums shrink-0"
-                          style={{ color: prayer.theme.primaryDarkText }}
+                          style={{ color: theme.primaryDarkText }}
                         >
                           {beadNumber}.
                         </span>
@@ -347,7 +359,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                             <p className="font-serif text-[13px] sm:text-[16px] leading-tight whitespace-pre-line text-tan-900 font-medium">
                               <span
                                 className="font-bold"
-                                style={{ color: prayer.theme.primaryDarkText }}
+                                style={{ color: theme.primaryDarkText }}
                               >
                                 {bead.shortLabel ?? bead.text}:
                               </span>{' '}
@@ -376,7 +388,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
               <div className="space-y-1.5">
                 <p
                   className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: prayer.theme.primaryDarkText }}
+                  style={{ color: theme.primaryDarkText }}
                 >
                   Line 5 Detour · C4 → C2 → C3
                 </p>
@@ -391,7 +403,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
 
             {/* Completion Prompt */}
             {isCompleted && (
-              <div className="mt-2 pt-2 border-t border-black/10 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-2 pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-center gap-2">
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700">
                   <Check className="w-3.5 h-3.5" />
                   Amen
@@ -415,45 +427,6 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
             )}
           </PrayerBeadsDiagram>
         </div>
-
-        {/* Small Previous & Next Arrows at the Bottom of the Diagram */}
-        <div className="relative z-20 flex items-center justify-between gap-2 px-3 py-1.5 sm:px-4 sm:py-2 border-t border-black/10 bg-[#FFFDF4]/95 shrink-0">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={isFirstStage}
-            aria-label="Previous section"
-            className="min-h-[40px] min-w-[44px] px-3 rounded-xl border border-tan-300 bg-tan-100 hover:bg-tan-200 disabled:opacity-35 disabled:pointer-events-none text-tan-900 inline-flex items-center justify-center gap-1 text-xs font-medium transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Prev</span>
-          </button>
-
-          <div className="min-w-0 text-center">
-            <p className="text-xs font-medium text-tan-900 truncate">
-              {activeStage.title}
-            </p>
-            <p className="text-[11px] text-tan-600 tabular-nums">
-              {safeStageIndex + 1} / {stages.length}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label={isLastStage ? 'Complete prayer' : 'Next section'}
-            className="min-h-[40px] min-w-[44px] px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center justify-center gap-1 text-xs font-medium transition-colors cursor-pointer"
-          >
-            <span className="hidden sm:inline">
-              {isLastStage ? 'Finish' : 'Next'}
-            </span>
-            {isLastStage ? (
-              <Check className="w-4 h-4" />
-            ) : (
-              <ChevronRight className="w-4 h-4" />
-            )}
-          </button>
-        </div>
       </div>
 
       {/* Extra Full Screen Mode: Outline, Reading, and Chart */}
@@ -462,26 +435,33 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
           className="fixed inset-0 z-50 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-tan-100 flex flex-col overflow-hidden"
           role="dialog"
           aria-modal="true"
-          aria-label={`${prayer.title} Extra`}
+          aria-label={`${prayer.title} More`}
         >
-          {/* Full-screen Extra Header Bar */}
+          {/* Full-screen More Header Bar */}
           <div className="bg-tan-50 border-b border-tan-300 px-3 py-2 sm:px-6 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div className="min-w-0">
-              <h2
-                className="font-serif text-lg sm:text-xl font-semibold leading-tight truncate"
-                style={{ color: prayer.theme.primaryDarkText }}
-              >
-                {prayer.order}. {prayer.title}
-              </h2>
-            </div>
+            <h2
+              className="order-1 font-serif text-lg sm:text-xl font-semibold leading-tight truncate min-w-0 flex-1"
+              style={{ color: theme.primaryDarkText }}
+            >
+              {prayer.order}. {prayer.title}
+            </h2>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsExtraOpen(false)}
+              aria-label="Close More view"
+              className="order-2 sm:order-3 -mr-1 p-1.5 bg-transparent border-0 shadow-none appearance-none text-tan-800 hover:text-sky-700 inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600 rounded-full"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-end shrink-0">
               <div
-                className={`grid gap-0.5 p-0.5 bg-tan-100 border border-tan-300 rounded-lg shrink-0 ${
+                className={`grid gap-0.5 p-0.5 bg-tan-100 border border-tan-300 rounded-lg w-full sm:w-auto ${
                   extraTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
                 }`}
                 role="tablist"
-                aria-label="Extra prayer resources"
+                aria-label="More prayer resources"
               >
                 {extraTabs.map((tab) => (
                   <button
@@ -500,16 +480,6 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                   </button>
                 ))}
               </div>
-
-              <button
-                type="button"
-                onClick={() => setIsExtraOpen(false)}
-                aria-label="Close Extra view"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-tan-100 hover:bg-tan-200 border border-tan-300 text-tan-900 inline-flex items-center gap-1 text-xs font-medium transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4 text-sky-600" />
-                <span className="hidden sm:inline">Close</span>
-              </button>
             </div>
           </div>
 
@@ -521,14 +491,14 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                 <div
                   className="rounded-2xl border-2 p-4 sm:p-8 space-y-6"
                   style={{
-                    backgroundColor: prayer.theme.paper,
-                    borderColor: prayer.theme.border,
+                    backgroundColor: theme.paper,
+                    borderColor: theme.border,
                   }}
                 >
-                  <div className="pb-3 border-b border-black/10">
+                  <div className="pb-3 border-b border-black/10 dark:border-white/10">
                     <h3
                       className="font-serif text-2xl sm:text-3xl font-semibold"
-                      style={{ color: prayer.theme.primaryDarkText }}
+                      style={{ color: theme.primaryDarkText }}
                     >
                       {prayer.title} — Section Outline
                     </h3>
@@ -577,8 +547,8 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                                       backgroundColor:
                                         bead.beadKind === 'cruciform' ||
                                         bead.beadKind === 'invitatory'
-                                          ? prayer.theme.cruciform
-                                          : prayer.theme.primary,
+                                          ? theme.cruciform
+                                          : theme.primary,
                                     }}
                                     aria-hidden="true"
                                   />
@@ -588,7 +558,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                                         {beadNumber ? `${beadNumber}. ` : ''}
                                         <span
                                           className="font-bold"
-                                          style={{ color: prayer.theme.primaryDarkText }}
+                                          style={{ color: theme.primaryDarkText }}
                                         >
                                           {bead.shortLabel ?? bead.text}:
                                         </span>{' '}
@@ -617,14 +587,14 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                 <article
                   className="max-w-3xl mx-auto rounded-2xl border-2 p-5 sm:p-8"
                   style={{
-                    backgroundColor: prayer.theme.paper,
-                    borderColor: prayer.theme.border,
+                    backgroundColor: theme.paper,
+                    borderColor: theme.border,
                   }}
                 >
-                  <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-black/10">
+                  <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-black/10 dark:border-white/10">
                     <h3
                       className="font-serif text-2xl sm:text-3xl font-semibold italic"
-                      style={{ color: prayer.theme.primaryDarkText }}
+                      style={{ color: theme.primaryDarkText }}
                     >
                       {prayer.referenceReading.title}
                     </h3>
@@ -655,7 +625,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                         <div key={item.label} className="flex items-baseline gap-2.5 sm:gap-3">
                           <dt
                             className="font-semibold w-7 shrink-0 text-right tabular-nums"
-                            style={{ color: prayer.theme.primaryDarkText }}
+                            style={{ color: theme.primaryDarkText }}
                           >
                             {item.label}
                           </dt>
@@ -666,7 +636,7 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                   )}
 
                   {prayer.referenceReading.footnote && (
-                    <p className="mt-6 pt-3 border-t border-black/10 font-serif italic text-sm text-tan-700">
+                    <p className="mt-6 pt-3 border-t border-black/10 dark:border-white/10 font-serif italic text-sm text-tan-700">
                       {prayer.referenceReading.footnote}
                     </p>
                   )}
@@ -681,15 +651,15 @@ export const PrayerSessionView: React.FC<PrayerSessionViewProps> = ({
                       key={img.src}
                       className="rounded-2xl border-2 p-3 flex flex-col items-center"
                       style={{
-                        backgroundColor: prayer.theme.paper,
-                        borderColor: prayer.theme.border,
+                        backgroundColor: theme.paper,
+                        borderColor: theme.border,
                       }}
                     >
                       <img
                         src={img.src}
                         alt={`${prayer.title} — ${img.label}`}
                         referrerPolicy="no-referrer"
-                        className="w-full max-w-md h-auto rounded-xl border border-black/10 object-contain"
+                        className="w-full max-w-md h-auto rounded-xl border border-black/10 dark:border-white/10 object-contain dark:brightness-90 dark:contrast-105"
                       />
                       <figcaption className="mt-2 font-serif italic text-sm text-tan-700">
                         {prayer.title} · {img.label}

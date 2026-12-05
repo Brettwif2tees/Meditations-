@@ -1,12 +1,22 @@
 import React, { useMemo } from 'react';
-import { BeadSlotId, PrayerDefinition, PrayerStage } from '../data/prayers';
+import {
+  BeadSlotId,
+  PrayerDefinition,
+  PrayerStage,
+  resolvePrayerTheme,
+} from '../data/prayers';
 
 interface PrayerBeadsDiagramProps {
   prayer: PrayerDefinition;
   activeStage: PrayerStage;
   completedSlots: Set<BeadSlotId>;
   onSelectSlot: (slotId: BeadSlotId) => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  canPrev?: boolean;
+  isLastStage?: boolean;
   fullscreen?: boolean;
+  isDark?: boolean;
   children?: React.ReactNode;
 }
 
@@ -53,7 +63,12 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
   activeStage,
   completedSlots,
   onSelectSlot,
+  onPrev,
+  onNext,
+  canPrev = true,
+  isLastStage = false,
   fullscreen = false,
+  isDark = false,
   children,
 }) => {
   const beads = useMemo<BeadCoord[]>(() => {
@@ -136,7 +151,13 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
     [activeStage.highlightedSlots]
   );
 
-  const { theme } = prayer;
+  const theme = useMemo(
+    () => resolvePrayerTheme(prayer.theme, isDark),
+    [prayer.theme, isDark]
+  );
+  const activeAccent = isDark ? '#4BA3DC' : '#1B6CA8';
+  const activeHaloFill = isDark ? '#1A3B54' : '#DFF0FC';
+  const activeWeekHaloStroke = isDark ? '#3A8FC7' : '#7CC4F0';
   const activeWeekNumber = activeStage.weekNumber;
   const activeWeekRange = useMemo(() => {
     if (!activeWeekNumber) return null;
@@ -157,8 +178,8 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
       className="relative aspect-[380/490] mx-auto select-none"
       style={{
         width: fullscreen
-          ? 'min(100%, calc((100dvh - 6.25rem) * 380 / 490))'
-          : 'min(100%, calc((100dvh - 10.5rem) * 380 / 490))',
+          ? 'min(100%, calc((100dvh - 4.25rem) * 380 / 490))'
+          : 'min(100%, calc((100dvh - 8.75rem) * 380 / 490))',
       }}
     >
       <svg
@@ -176,7 +197,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
           ry={RY}
           fill="none"
           stroke={theme.primary}
-          strokeOpacity={0.22}
+          strokeOpacity={isDark ? 0.36 : 0.22}
           strokeWidth={2.5}
         />
 
@@ -187,7 +208,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
           x2={CX}
           y2={425}
           stroke={theme.primary}
-          strokeOpacity={0.25}
+          strokeOpacity={isDark ? 0.4 : 0.25}
           strokeWidth={2.5}
         />
 
@@ -199,10 +220,10 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
               WEEK_ANGLES[activeWeekNumber][activeWeekRange.end]
             )}
             fill="none"
-            stroke="#7CC4F0"
+            stroke={activeWeekHaloStroke}
             strokeWidth={26}
             strokeLinecap="round"
-            strokeOpacity={0.42}
+            strokeOpacity={isDark ? 0.3 : 0.42}
           />
         )}
 
@@ -261,8 +282,8 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
             y1={CY + RY - 22}
             x2={CX}
             y2={CY + RY - 27}
-            stroke="#1B6CA8"
-            strokeOpacity={0.55}
+            stroke={activeAccent}
+            strokeOpacity={0.65}
             strokeWidth={1.75}
             strokeDasharray="3 3"
             strokeLinecap="round"
@@ -286,10 +307,10 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
               <path
                 d={`M ${CX} 44 C 110 50, 48 92, 36 175 A ${RX} ${RY} 0 0 0 ${CX + RX} ${CY}`}
                 fill="none"
-                stroke="#1B6CA8"
+                stroke={activeAccent}
                 strokeWidth={3}
                 strokeDasharray="6 5"
-                opacity={0.78}
+                opacity={0.82}
               />
             )}
           </g>
@@ -323,8 +344,8 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                     cx={bead.x}
                     cy={bead.y}
                     r={30}
-                    fill="#DFF0FC"
-                    stroke="#1B6CA8"
+                    fill={activeHaloFill}
+                    stroke={activeAccent}
                     strokeWidth={2.5}
                   />
                 )}
@@ -336,7 +357,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                   height={48}
                   rx={0.5}
                   fill={theme.primary}
-                  opacity={isActive ? 1 : isCompleted ? 0.72 : 0.35}
+                  opacity={isActive ? 1 : isCompleted ? 0.72 : isDark ? 0.48 : 0.35}
                 />
                 <rect
                   x={bead.x - 18}
@@ -345,19 +366,19 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                   height={11}
                   rx={0.5}
                   fill={theme.primary}
-                  opacity={isActive ? 1 : isCompleted ? 0.72 : 0.35}
+                  opacity={isActive ? 1 : isCompleted ? 0.72 : isDark ? 0.48 : 0.35}
                 />
 
                 <text
                   x={bead.x}
                   y={bead.y + 37}
                   textAnchor="middle"
-                  fill={isActive ? '#1B6CA8' : theme.primaryDarkText}
+                  fill={isActive ? activeAccent : theme.primaryDarkText}
                   fontSize="11"
                   fontFamily="Cormorant Garamond, Georgia, serif"
                   fontStyle="italic"
                   fontWeight="700"
-                  opacity={isActive ? 1 : 0.65}
+                  opacity={isActive ? 1 : 0.72}
                 >
                   Cross
                 </text>
@@ -389,7 +410,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                       cx={bead.x}
                       cy={bead.y}
                       r={bead.r + 6.5}
-                      fill="#DFF0FC"
+                      fill={activeHaloFill}
                       opacity={0.9}
                     />
                     <circle
@@ -397,7 +418,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                       cy={bead.y}
                       r={bead.r + 4.5}
                       fill="none"
-                      stroke="#1B6CA8"
+                      stroke={activeAccent}
                       strokeWidth={2.75}
                     />
                   </>
@@ -408,9 +429,9 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                   cy={bead.y}
                   r={isActive ? bead.r + 1 : bead.r}
                   fill={theme.cruciform}
-                  stroke={isActive ? '#1B6CA8' : theme.primary}
+                  stroke={isActive ? activeAccent : theme.primary}
                   strokeWidth={isActive ? 2 : 1.25}
-                  opacity={isActive ? 1 : isCompleted ? 0.85 : 0.45}
+                  opacity={isActive ? 1 : isCompleted ? 0.85 : isDark ? 0.62 : 0.45}
                 />
 
                 {bead.kind === 'invitatory' ? (
@@ -467,7 +488,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                   cy={bead.y}
                   r={bead.r + 3.8}
                   fill="none"
-                  stroke="#1B6CA8"
+                  stroke={activeAccent}
                   strokeWidth={2}
                 />
               )}
@@ -477,8 +498,8 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                 cy={bead.y}
                 r={isActive ? bead.r + 1 : bead.r}
                 fill={theme.primary}
-                opacity={isActive ? 1 : isCompleted ? 0.65 : 0.28}
-                stroke={isActive ? '#FFFFFF' : 'none'}
+                opacity={isActive ? 1 : isCompleted ? 0.72 : isDark ? 0.45 : 0.28}
+                stroke={isActive ? (isDark ? '#191714' : '#FFFFFF') : 'none'}
                 strokeWidth={isActive ? 1.5 : 0}
               />
 
@@ -487,7 +508,7 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
                   x={bead.x}
                   y={bead.y + 3.2}
                   textAnchor="middle"
-                  fill="#FFFFFF"
+                  fill={isDark ? '#141210' : '#FFFFFF'}
                   fontSize="9.5"
                   fontWeight="700"
                   fontFamily="Plus Jakarta Sans, sans-serif"
@@ -507,6 +528,56 @@ export const PrayerBeadsDiagram: React.FC<PrayerBeadsDiagramProps> = ({
             {children}
           </div>
         </div>
+      )}
+
+      {/* Sleek stemless Previous & Next chevrons positioned on either side of the Cross */}
+      {onPrev && (
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={!canPrev}
+          aria-label="Previous section"
+          className="absolute left-[14%] sm:left-[16%] top-[91%] -translate-y-1/2 p-3 bg-transparent border-0 shadow-none appearance-none text-tan-800 hover:text-sky-700 active:scale-95 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600 rounded-full"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="w-7 h-7 sm:w-8 sm:h-8"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 4.5L7.5 12L15 19.5"
+              stroke="currentColor"
+              strokeWidth="1.65"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      )}
+
+      {onNext && (
+        <button
+          type="button"
+          onClick={onNext}
+          aria-label={isLastStage ? 'Complete prayer' : 'Next section'}
+          className="absolute right-[14%] sm:right-[16%] top-[91%] -translate-y-1/2 p-3 bg-transparent border-0 shadow-none appearance-none text-sky-700 hover:text-sky-600 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600 rounded-full"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="w-7 h-7 sm:w-8 sm:h-8"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 4.5L16.5 12L9 19.5"
+              stroke="currentColor"
+              strokeWidth="1.65"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
-import { Home } from 'lucide-react';
+import { Home, Monitor, Moon, Sun } from 'lucide-react';
 import { BeadGuideView } from './components/BeadGuideView';
 import { BookletCover } from './components/BookletCover';
 import { CrossAnchorIcon } from './components/CrossAnchorIcon';
@@ -18,10 +18,28 @@ interface LastSession {
   stageIndex: number;
 }
 
+type ThemePreference = 'light' | 'dark' | 'system';
+
 const STORAGE_LAST_SESSION_KEY = 'meditative_prayers_last_session_v1';
+const STORAGE_THEME_PREFERENCE_KEY = 'meditations_theme_preference_v1';
 
 export default function App() {
   const [route, setRoute] = useState<ActiveRoute>({ view: 'cover' });
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_THEME_PREFERENCE_KEY);
+      if (saved === 'light' || saved === 'dark' || saved === 'system') {
+        return saved;
+      }
+      return 'system';
+    } catch {
+      return 'system';
+    }
+  });
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
 
   const [lastSession, setLastSession] = useState<LastSession | null>(() => {
     try {
@@ -45,6 +63,43 @@ export default function App() {
       // Ignore storage errors
     }
   }, [lastSession]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemPrefersDark(mediaQuery.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      setSystemPrefersDark(event.matches);
+    };
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
+
+  const isDark =
+    themePreference === 'dark' ||
+    (themePreference === 'system' && systemPrefersDark);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#141210' : '#f5ede0');
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_THEME_PREFERENCE_KEY, themePreference);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [themePreference]);
 
   const openPrayer = useCallback(
     (prayerId: string) => {
@@ -79,6 +134,14 @@ export default function App() {
 
   const handleStageChange = useCallback((prayerId: string, nextStage: number) => {
     setLastSession({ prayerId, stageIndex: nextStage });
+  }, []);
+
+  const cycleThemePreference = useCallback(() => {
+    setThemePreference((prev) => {
+      if (prev === 'system') return 'light';
+      if (prev === 'light') return 'dark';
+      return 'system';
+    });
   }, []);
 
   useEffect(() => {
@@ -180,8 +243,40 @@ export default function App() {
             </button>
           </nav>
 
-          {route.view !== 'cover' && (
-            <div className="shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {route.view === 'cover' && (
+              <button
+                type="button"
+                onClick={cycleThemePreference}
+                aria-label={
+                  themePreference === 'light'
+                    ? 'Theme: Light. Switch to dark mode'
+                    : themePreference === 'dark'
+                      ? 'Theme: Dark. Switch to system mode'
+                      : 'Theme: System. Switch to light mode'
+                }
+                title={
+                  themePreference === 'light'
+                    ? 'Light mode (click to change)'
+                    : themePreference === 'dark'
+                      ? 'Dark mode (click to change)'
+                      : 'System theme (click to change)'
+                }
+                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-tan-300 bg-tan-100 hover:bg-tan-200 text-tan-800 transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              >
+                {themePreference === 'light' && (
+                  <Sun className="w-4 h-4 text-sky-600 shrink-0" />
+                )}
+                {themePreference === 'dark' && (
+                  <Moon className="w-4 h-4 text-sky-600 shrink-0" />
+                )}
+                {themePreference === 'system' && (
+                  <Monitor className="w-4 h-4 text-sky-600 shrink-0" />
+                )}
+              </button>
+            )}
+
+            {route.view !== 'cover' && (
               <button
                 type="button"
                 onClick={openCover}
@@ -190,8 +285,8 @@ export default function App() {
               >
                 <Home className="w-4 h-4" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
@@ -207,6 +302,7 @@ export default function App() {
             onResumeLastPrayer={resumeLastPrayer}
             onSelectPrayer={openPrayer}
             onOpenGuide={openGuide}
+            isDark={isDark}
           />
         )}
 
@@ -229,6 +325,7 @@ export default function App() {
             onSelectPrayer={openPrayer}
             prevPrayer={prevPrayer}
             nextPrayer={nextPrayer}
+            isDark={isDark}
           />
         )}
       </main>

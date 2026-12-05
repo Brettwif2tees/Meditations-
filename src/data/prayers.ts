@@ -28,6 +28,65 @@ export interface PrayerTheme {
   cruciformText: string;
 }
 
+const DARK_THEME_OVERRIDES: Record<string, Partial<PrayerTheme>> = {
+  'Liturgical Plum': {
+    primary: '#B69BC8',
+    primaryDarkText: '#D6C2E5',
+    primaryLightBg: '#27202E',
+    border: '#765D87',
+  },
+  'Stone Slate': {
+    primary: '#A8A8A8',
+    primaryDarkText: '#D6D6D6',
+    primaryLightBg: '#242322',
+    border: '#666666',
+  },
+  'Deep Umber': {
+    primary: '#C8925A',
+    primaryDarkText: '#E2B688',
+    primaryLightBg: '#292018',
+    border: '#8A5B2C',
+  },
+  'Forest Green': {
+    primary: '#5EA665',
+    primaryDarkText: '#8FD195',
+    primaryLightBg: '#19261B',
+    border: '#3C6E41',
+  },
+  'Liturgical Crimson': {
+    primary: '#E05A5A',
+    primaryDarkText: '#F28B8B',
+    primaryLightBg: '#2B1919',
+    border: '#A83838',
+  },
+  'Sapphire Blue': {
+    primary: '#7D92EC',
+    primaryDarkText: '#ACBDF7',
+    primaryLightBg: '#1B2033',
+    border: '#5265B8',
+  },
+  'Amber Saffron': {
+    primary: '#F2AE44',
+    primaryDarkText: '#F8CA79',
+    primaryLightBg: '#2B2214',
+    border: '#B87616',
+  },
+};
+
+export function resolvePrayerTheme(
+  theme: PrayerTheme,
+  isDark: boolean
+): PrayerTheme {
+  if (!isDark) return theme;
+  return {
+    ...theme,
+    ...DARK_THEME_OVERRIDES[theme.name],
+    paper: '#191714',
+    cruciform: '#E5C66D',
+    cruciformText: '#2A1F04',
+  };
+}
+
 export interface BeadStep {
   id: string;
   stepIndex: number;
@@ -433,7 +492,7 @@ const commandmentsPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross',
           shortLabel: 'Cross',
-          text: 'In the Name of YHWH.\nThe Father, the Son and the Holy Spirit.',
+          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'cmd-invitatory',
@@ -670,7 +729,7 @@ const commandmentsPrayer = finalizePrayer({
           sectionTitle: 'Closing',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'In the Name of YHWH.\nThe Father, the Son and the Holy Spirit.',
+          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
         },
       ],
     },
@@ -923,7 +982,7 @@ const ourFatherPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross (Entrance)',
           shortLabel: 'Entrance',
-          text: '*Pause and Breath*\nOR\nIn the name of My God\nThe Father, Son and Holy Spirit',
+          text: '*Pause and Breath*\nOR\nIn the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'of-invitatory',
@@ -1238,7 +1297,7 @@ const agnusDeiPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross',
           shortLabel: 'Cross',
-          text: 'The Lord’s Prayer\nOR\nIn the name of God\nThe Father, Son and Holy Spirit',
+          text: 'The Lord’s Prayer\nOR\nIn the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'ad-invitatory',
@@ -1370,7 +1429,7 @@ const agnusDeiPrayer = finalizePrayer({
           sectionTitle: 'Closing Peace',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'The Lord’s Prayer\nOR\nIn the name of God\nThe Father, Son and Holy Spirit',
+          text: 'The Lord’s Prayer\nOR\nIn the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
         },
       ],
     },
@@ -1614,7 +1673,7 @@ const lordIsMyStrengthPrayer = finalizePrayer({
           sectionTitle: 'Opening',
           beadLabel: 'Cross (Entrance)',
           shortLabel: 'Entrance',
-          text: 'In the name of My God\nThe Father, Son and Holy Spirit',
+          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.',
         },
         {
           id: 'ls-invitatory',
@@ -1748,7 +1807,7 @@ const lordIsMyStrengthPrayer = finalizePrayer({
           sectionTitle: 'Closing',
           beadLabel: 'Cross (Exit)',
           shortLabel: 'Exit',
-          text: 'In the name of My God\nThe Father, Son and Holy Spirit.\nAmen.',
+          text: 'In the name of God/YHWH;\nThe Father, the Son and the Holy Spirit.\nAmen.',
         },
       ],
     },

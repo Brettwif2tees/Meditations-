@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -25,10 +27,34 @@
   --color-sky-700: #165585;
 }
 
+.dark {
+  color-scheme: dark;
+
+  --color-tan-50: #1d1a16;
+  --color-tan-100: #141210;
+  --color-tan-200: #29241e;
+  --color-tan-300: #3d352c;
+  --color-tan-400: #594d40;
+  --color-tan-500: #8c7a64;
+  --color-tan-600: #aa9882;
+  --color-tan-700: #c7b8a3;
+  --color-tan-800: #e2d6c6;
+  --color-tan-900: #f4ece0;
+
+  --color-sky-50: #132536;
+  --color-sky-100: #1a3b54;
+  --color-sky-200: #224f70;
+  --color-sky-300: #5bb3e6;
+  --color-sky-400: #4ba3dc;
+  --color-sky-500: #3894cf;
+  --color-sky-600: #2584c4;
+  --color-sky-700: #6ec0f0;
+}
+
 @layer base {
   html {
-    background-color: #f5ede0;
-    color: #3d2814;
+    background-color: var(--color-tan-100);
+    color: var(--color-tan-800);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -36,8 +62,8 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #f5ede0;
-    color: #3d2814;
+    background-color: var(--color-tan-100);
+    color: var(--color-tan-800);
   }
 
   h1, h2, h3, .font-display {
